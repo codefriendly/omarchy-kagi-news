@@ -1,0 +1,16 @@
+# Local design-review artifacts
+.impeccable/
+
+# QML cache
+*.qmlc
+.qmlcache/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Editor/OS artifacts
+*.swp
+*~
+.DS_Store

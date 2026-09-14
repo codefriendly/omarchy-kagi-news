@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "codefriendly.kagi-news",
+  "name": "Kagi News",
+  "version": "0.1.0",
+  "author": "codefriendly",
+  "license": "MIT",
+  "description": "A focused Kagi News reader for the Omarchy bar.",
+  "kinds": ["bar-widget"],
+  "activation": "on-demand",
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Kagi News",
+    "description": "Browse the latest Kagi News briefing by category.",
+    "category": "Info",
+    "aliases": ["kagi-news", "news"],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "enabledCategories": ["world", "tech", "business", "science"]
+    }
+  }
+}
