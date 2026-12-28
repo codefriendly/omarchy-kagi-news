@@ -605,6 +605,8 @@ BarWidget {
             spacing: Style.spacing.xs
             boundsBehavior: Flickable.StopAtBounds
             currentIndex: root.selectedStoryIndex
+            // An animated move lands in the wrong place when stories change height.
+            highlightMoveDuration: 0
             onCurrentIndexChanged: root.selectedStoryIndex = currentIndex
             QQC.ScrollBar.vertical: QQC.ScrollBar { policy: QQC.ScrollBar.AsNeeded }
 
