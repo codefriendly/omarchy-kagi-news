@@ -285,8 +285,7 @@ function parseStoryResponse(raw) {
       category: cleanText(item.category, 100),
       location: cleanText(item.location, 160),
       sections: sections,
-      articles: citations.ordered,
-      expanded: false
+      articles: citations.ordered
     })
   }
   if (data.stories.length > 0 && result.length === 0) throw new Error("No valid stories")

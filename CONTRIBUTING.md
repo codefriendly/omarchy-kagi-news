@@ -16,18 +16,22 @@ Thanks for helping improve Kagi News for Omarchy.
 
    If that target already exists, inspect it and preserve it instead of overwriting it.
 
-4. Changes reached through a symlink may require:
+4. The shell does not pick up code changes through the symlink. After editing, restart it:
 
    ```bash
    omarchy restart shell
    ```
+
+Use `Commons.Color` for theme colors, not bare `Color`: Qt 6.12 has its own `Color` type that hides Omarchy's, and `qmllint` does not catch it.
 
 ## Validate changes
 
 ```bash
 omarchy plugin validate .
 node tests/test-news-model.mjs
-qmllint -I "${OMARCHY_PATH:-/usr/share/omarchy}/shell" ./*.qml
+qs_root=$(mktemp -d)
+ln -s "${OMARCHY_PATH:-/usr/share/omarchy}/shell" "$qs_root/qs"
+qmllint -I "$qs_root" ./*.qml
 qmltestrunner -input tests -import "${OMARCHY_PATH:-/usr/share/omarchy}/shell"
 git diff --check
 ```

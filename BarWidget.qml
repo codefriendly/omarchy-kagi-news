@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Controls as QQC
-import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "NewsModel.js" as NewsModel
 
@@ -12,9 +12,9 @@ BarWidget {
 
   readonly property string categoriesUrl: "https://news.kagi.com/api/batches/latest/categories?lang=en"
   readonly property var defaultCategories: ["world", "tech", "business", "science"]
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
   readonly property color dim: Qt.darker(foreground, 1.55)
-  readonly property color surface: Color.popups.background
+  readonly property color surface: Commons.Color.popups.background
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   implicitWidth: button.implicitWidth
@@ -25,6 +25,8 @@ BarWidget {
   property var enabledCategories: []
   property var availableCategories: []
   property var stories: []
+  // Kept outside stories: replacing the list model resets its selection.
+  property int expandedStoryIndex: -1
   property var storyCache: ({})
   property var cacheOrder: []
   property string latestBatchId: ""
@@ -254,6 +256,7 @@ BarWidget {
   function open() {
     opened = true
     popoutSwitchClosing = false
+    expandedStoryIndex = -1
     setSettingsOpen(false)
     var cached = cachedStories(activeSlug)
     if (cached) stories = cached
@@ -279,12 +282,7 @@ BarWidget {
 
   function toggleStory(index) {
     if (index < 0 || index >= stories.length) return
-    var next = stories.slice(0)
-    var story = ({})
-    for (var key in next[index]) story[key] = next[index][key]
-    story.expanded = !story.expanded
-    next[index] = story
-    stories = next
+    expandedStoryIndex = expandedStoryIndex === index ? -1 : index
   }
 
   function openArticle(url) {
@@ -303,6 +301,7 @@ BarWidget {
     }
   }
 
+  onStoriesChanged: expandedStoryIndex = -1
   onSettingsChanged: syncEnabledFromSettings()
   Component.onCompleted: syncEnabledFromSettings()
 
@@ -541,7 +540,7 @@ BarWidget {
           bottomPadding: Style.spacing.sm
           textFormat: Text.PlainText
           text: root.errorText
-          color: Color.urgent
+          color: Commons.Color.urgent
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
           wrapMode: Text.WordWrap
@@ -592,11 +591,12 @@ BarWidget {
               id: storyCard
               required property var modelData
               required property int index
+              readonly property bool expanded: root.expandedStoryIndex === index
               width: ListView.view.width - (storyList.contentHeight > storyList.height ? Style.space(10) : 0)
               height: storyBody.implicitHeight + Style.spacing.lg * 2
               radius: Style.cornerRadius
-              color: index === root.selectedStoryIndex ? Style.hoverFillFor(root.foreground, Color.accent) : "transparent"
-              borderSpec: index === root.selectedStoryIndex ? Border.controlSpec("hover-cursor", root.foreground, Color.accent) : Border.none()
+              color: index === root.selectedStoryIndex ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : "transparent"
+              borderSpec: index === root.selectedStoryIndex ? Border.controlSpec("hover-cursor", root.foreground, Commons.Color.accent) : Border.none()
 
               Column {
                 id: storyBody
@@ -631,7 +631,7 @@ BarWidget {
                 }
 
                 Column {
-                  visible: storyCard.modelData.expanded && storyCard.modelData.sections.length > 0
+                  visible: storyCard.expanded && storyCard.modelData.sections.length > 0
                   width: parent.width
                   spacing: Style.spacing.lg
 
@@ -701,7 +701,7 @@ BarWidget {
                                   textFormat: Text.StyledText
                                   text: modelData
                                   color: root.foreground
-                                  linkColor: Color.accent
+                                  linkColor: Commons.Color.accent
                                   opacity: itemContent.itemData.quote ? 0.9 : 0.8
                                   font.family: root.fontFamily
                                   font.pixelSize: Style.font.bodySmall
@@ -721,7 +721,7 @@ BarWidget {
                 }
 
                 Column {
-                  visible: storyCard.modelData.expanded && storyCard.modelData.articles.length > 0
+                  visible: storyCard.expanded && storyCard.modelData.articles.length > 0
                   width: parent.width
                   spacing: Style.spacing.xs
 
@@ -836,8 +836,8 @@ BarWidget {
                   width: Math.min(enabledCategoryFlow.width, enabledChipContent.implicitWidth + Style.space(20))
                   height: Style.space(36)
                   radius: Style.cornerRadius
-                  color: Style.selectedFillFor(root.foreground, Color.accent)
-                  borderSpec: Border.controlSpec(root.draggedCategoryTarget === index || root.draggedCategoryTarget === index + 1 ? "selected" : "normal", root.foreground, Color.accent)
+                  color: Style.selectedFillFor(root.foreground, Commons.Color.accent)
+                  borderSpec: Border.controlSpec(root.draggedCategoryTarget === index || root.draggedCategoryTarget === index + 1 ? "selected" : "normal", root.foreground, Commons.Color.accent)
                   opacity: root.draggedCategorySlug === modelData.slug ? 0.84 : 1
                   z: enabledChipDrag.active ? 10 : 0
                   transform: Translate {
@@ -880,14 +880,14 @@ BarWidget {
                         width: Style.space(22)
                         height: width
                         radius: width / 2
-                        color: removeHover.hovered ? Style.hoverFillFor(root.foreground, Color.accent) : "transparent"
+                        color: removeHover.hovered ? Style.hoverFillFor(root.foreground, Commons.Color.accent) : "transparent"
                         Behavior on color { ColorAnimation { duration: 100 } }
 
                         Text {
                           anchors.centerIn: parent
                           textFormat: Text.PlainText
                           text: "×"
-                          color: removeHover.hovered ? Color.accent : root.foreground
+                          color: removeHover.hovered ? Commons.Color.accent : root.foreground
                           font.family: root.fontFamily
                           font.pixelSize: Style.font.title
                         }
@@ -937,7 +937,7 @@ BarWidget {
                 width: Style.space(2)
                 height: targetItem ? targetItem.height : 0
                 radius: width / 2
-                color: Color.accent
+                color: Commons.Color.accent
                 z: 20
               }
             }
@@ -1002,7 +1002,7 @@ BarWidget {
                   height: Style.space(36)
                   radius: Style.cornerRadius
                   color: "transparent"
-                  borderSpec: Border.controlSpec("normal", root.foreground, Color.accent)
+                  borderSpec: Border.controlSpec("normal", root.foreground, Commons.Color.accent)
 
                   Row {
                     id: availableChipContent

@@ -2,8 +2,6 @@
 
 A focused Kagi News reader in the Omarchy bar. Choose the categories you care about, move between them as tabs, and read Kagi's current limited briefing without opening a browser or entering an endless feed.
 
-> Early development release for Omarchy Quattro.
-
 ## Features
 
 - Native Omarchy bar widget and themed panel
@@ -16,8 +14,6 @@ A focused Kagi News reader in the Omarchy bar. Choose the categories you care ab
 - Last-good data remains visible when a refresh fails
 - No accounts, API keys, tracking, remote images, or telemetry
 
-Content filters are not included in the initial release.
-
 ## Requirements
 
 - Omarchy 4 with the Quattro shell plugin system
@@ -25,8 +21,6 @@ Content filters are not included in the initial release.
 - Internet access to `https://news.kagi.com`
 
 ## Install
-
-Once this repository is public:
 
 ```bash
 omarchy plugin add https://github.com/codefriendly/omarchy-kagi-news.git --enable
@@ -43,6 +37,12 @@ Then rescan and enable it:
 ```bash
 omarchy-shell shell rescanPlugins
 omarchy plugin enable codefriendly.kagi-news
+```
+
+The shell does not pick up code changes through the symlink. After editing, restart it:
+
+```bash
+omarchy restart shell
 ```
 
 ## Use
@@ -83,7 +83,9 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 ```bash
 omarchy plugin validate .
 node tests/test-news-model.mjs
-qmllint -I "${OMARCHY_PATH:-/usr/share/omarchy}/shell" ./*.qml
+qs_root=$(mktemp -d)
+ln -s "${OMARCHY_PATH:-/usr/share/omarchy}/shell" "$qs_root/qs"
+qmllint -I "$qs_root" ./*.qml
 qmltestrunner -input tests -import "${OMARCHY_PATH:-/usr/share/omarchy}/shell"
 git diff --check
 ```
@@ -94,7 +96,7 @@ git diff --check
 omarchy plugin remove codefriendly.kagi-news
 ```
 
-If this was linked manually, remove only the symlink after disabling the plugin.
+If this was linked manually, this removes only the symlink and leaves your checkout in place.
 
 ## License
 
