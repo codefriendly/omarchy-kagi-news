@@ -2,6 +2,8 @@
 
 A focused Kagi News reader in the Omarchy bar. Choose the categories you care about, move between them as tabs, and read Kagi's current limited briefing without opening a browser or entering an endless feed.
 
+![The Kagi News panel showing Technology stories](preview.png)
+
 ## Features
 
 - Native Omarchy bar widget and themed panel
