@@ -5,6 +5,7 @@ var MAX_STORIES = 12
 var MAX_ARTICLES = 24
 var MAX_ARTICLE_SCAN = 128
 var MAX_CITATIONS_PER_FIELD = 32
+var MAX_READ_IDS = 500
 var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 var SLUG_RE = /^[^\/\\?#\u0000-\u001f\u007f]{1,100}$/
 
@@ -330,6 +331,19 @@ function nextCacheOrder(order, slug, maxItems) {
   var evicted = []
   while (next.length > maxItems) evicted.push(next.shift())
   return { order: next, evicted: evicted }
+}
+
+function parseReadIds(raw) {
+  var data
+  try { data = JSON.parse(raw) } catch (e) { return [] }
+  if (!Array.isArray(data)) return []
+  return data.filter(function(id) { return typeof id === "string" && UUID_RE.test(id) }).slice(-MAX_READ_IDS)
+}
+
+function updateReadIds(ids, id, read) {
+  var next = ids.filter(function(item) { return item !== id })
+  if (read && UUID_RE.test(id)) next.push(id)
+  return next.slice(-MAX_READ_IDS)
 }
 
 function enabledCategoryRecords(categories, enabledSlugs) {

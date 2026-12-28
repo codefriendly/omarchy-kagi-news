@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls as QQC
+import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
@@ -27,6 +28,7 @@ BarWidget {
   property var stories: []
   // Kept outside stories: replacing the list model resets its selection.
   property int expandedStoryIndex: -1
+  property var readIds: []
   property var storyCache: ({})
   property var cacheOrder: []
   property string latestBatchId: ""
@@ -283,7 +285,16 @@ BarWidget {
   function toggleStory(index) {
     if (index < 0 || index >= stories.length) return
     expandedStoryIndex = expandedStoryIndex === index ? -1 : index
+    if (expandedStoryIndex === index) setRead(stories[index].id, true)
   }
+
+  function setRead(id, read) {
+    if ((readIds.indexOf(id) >= 0) === read) return
+    readIds = NewsModel.updateReadIds(readIds, id, read)
+    readFile.setText(JSON.stringify(readIds) + "\n")
+  }
+
+  function reloadRead() { readFile.reload() }
 
   function openArticle(url) {
     if (NewsModel.isHttpsUrl(url)) Qt.openUrlExternally(url)
@@ -304,6 +315,16 @@ BarWidget {
   onStoriesChanged: expandedStoryIndex = -1
   onSettingsChanged: syncEnabledFromSettings()
   Component.onCompleted: syncEnabledFromSettings()
+
+  FileView {
+    id: readFile
+    path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/kagi-news/read.json"
+    atomicWrites: true
+    printErrors: false
+    onLoaded: root.readIds = NewsModel.parseReadIds(text())
+    // Each monitor's bar has its own copy of this widget.
+    onSaved: root.broadcast("reloadRead")
+  }
 
   Process {
     id: categoriesProc
@@ -592,6 +613,7 @@ BarWidget {
               required property var modelData
               required property int index
               readonly property bool expanded: root.expandedStoryIndex === index
+              readonly property bool read: root.readIds.indexOf(modelData.id) >= 0
               width: ListView.view.width - (storyList.contentHeight > storyList.height ? Style.space(10) : 0)
               height: storyBody.implicitHeight + Style.spacing.lg * 2
               radius: Style.cornerRadius
@@ -608,20 +630,20 @@ BarWidget {
                 spacing: Style.spacing.sm
 
                 Text {
-                  width: parent.width
+                  width: parent.width - readToggle.width
                   textFormat: Text.PlainText
                   id: storyTitle
                   text: (storyCard.index === root.selectedStoryIndex ? "›  " : "") + (storyCard.modelData.emoji ? storyCard.modelData.emoji + "  " : "") + storyCard.modelData.title
                   color: root.foreground
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.heading
-                  font.weight: Font.Medium
+                  font.weight: storyCard.read ? Font.Normal : Font.DemiBold
                   wrapMode: Text.WordWrap
                 }
 
                 Text {
                   visible: storyCard.modelData.category || storyCard.modelData.location
-                  width: parent.width
+                  width: parent.width - readToggle.width
                   textFormat: Text.PlainText
                   text: [storyCard.modelData.category, storyCard.modelData.location].filter(function(v) { return !!v }).join(" · ")
                   color: root.dim
@@ -767,6 +789,34 @@ BarWidget {
                 onClicked: {
                   root.selectedStoryIndex = storyCard.index
                   root.toggleStory(storyCard.index)
+                }
+              }
+
+              Text {
+                id: readToggle
+                anchors.right: storyBody.right
+                y: storyBody.y
+                width: Style.space(32)
+                height: Math.min(storyBody.height, Style.space(32))
+                horizontalAlignment: Text.AlignRight
+                verticalAlignment: Text.AlignVCenter
+                textFormat: Text.PlainText
+                text: storyCard.read ? "󰗠" : "󰗡"
+                color: storyCard.read || readToggleArea.containsMouse ? Commons.Color.accent : root.dim
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.heading
+                Accessible.role: Accessible.CheckBox
+                Accessible.name: "Read"
+                Accessible.checked: storyCard.read
+                QQC.ToolTip.visible: readToggleArea.containsMouse
+                QQC.ToolTip.text: storyCard.read ? "Mark as unread" : "Mark as read"
+
+                MouseArea {
+                  id: readToggleArea
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: root.setRead(storyCard.modelData.id, !storyCard.read)
                 }
               }
             }

@@ -142,4 +142,18 @@ assert.equal(model.isHttpsUrl("https://0x7f.0.0.1/story"), false);
 assert.equal(model.isHttpsUrl("https://[::1]/story"), false);
 assert.throws(() => model.parseStories(" ".repeat(1048577)), /Response too large/);
 
+const readId = (n) => `9bf0aeb3-79a9-43d5-ba86-${String(n).padStart(12, "0")}`;
+assert.equal(model.parseReadIds("").length, 0);
+assert.equal(model.parseReadIds("{broken").length, 0);
+assert.equal(model.parseReadIds("null").length, 0);
+assert.deepEqual(Array.from(model.parseReadIds(JSON.stringify([readId(1), 7, null, "story-0"]))), [readId(1)]);
+assert.deepEqual(Array.from(model.updateReadIds([readId(1), readId(2)], readId(1), true)), [readId(2), readId(1)]);
+assert.deepEqual(Array.from(model.updateReadIds([readId(1), readId(2)], readId(1), false)), [readId(2)]);
+assert.equal(model.updateReadIds([], "story-0", true).length, 0);
+const fullRead = Array.from({ length: 500 }, (_, n) => readId(n));
+const cappedRead = model.updateReadIds(fullRead, readId(500), true);
+assert.equal(cappedRead.length, 500);
+assert.equal(cappedRead[0], readId(1));
+assert.equal(cappedRead[499], readId(500));
+
 console.log("NewsModel tests passed");

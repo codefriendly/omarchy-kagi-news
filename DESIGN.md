@@ -17,7 +17,7 @@ The bar icon opens a centered, screen-bounded keyboard panel. A compact action h
 
 ## Interaction
 
-Pointer and keyboard selection use the same visible state. Left/right switches tabs, up/down chooses stories, Enter expands, R force-refreshes, and S toggles settings. Opening the panel checks the latest Kagi batch; a bounded in-memory cache makes revisited tabs immediate and stale briefings update in place without hiding last-good content. Category order is persisted and restored.
+Pointer and keyboard selection use the same visible state. Left/right switches tabs, up/down chooses stories, Enter expands, R force-refreshes, and S toggles settings. Opening the panel checks the latest Kagi batch; a bounded in-memory cache makes revisited tabs immediate and stale briefings update in place without hiding last-good content. Category order is persisted and restored. Expanding a story marks it read; its checkmark toggles that, and read stories use a filled checkmark and lighter title.
 
 ## Accessibility and safety
 

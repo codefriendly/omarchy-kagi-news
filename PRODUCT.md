@@ -32,6 +32,7 @@ The plugin runs unsandboxed inside the long-lived Omarchy shell. It is opened fr
 - Preserve Kagi's editorial structure with bounded summary, highlights, perspectives, timeline, quote, context-specific sections, numbered citations, and sources.
 - Let users enable, disable, search, and reorder category tabs.
 - Persist category slugs and order through the plugin's Omarchy settings entry; refresh transient UUIDs from each latest category response.
+- Remember the latest 500 read story IDs in a local state file.
 - Cache up to 12 visited categories in memory, check batch metadata whenever the panel opens, and update stale active content without blanking it.
 - Treat all remote text and links as untrusted.
 - Use fixed Kagi HTTPS API origins, bounded requests, defensive parsing, and no remote images in the initial release.
