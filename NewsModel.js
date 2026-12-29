@@ -6,6 +6,7 @@ var MAX_ARTICLES = 24
 var MAX_ARTICLE_SCAN = 128
 var MAX_CITATIONS_PER_FIELD = 32
 var MAX_READ_IDS = 500
+var MAX_READ_BYTES = 65536
 var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 var SLUG_RE = /^[^\/\\?#\u0000-\u001f\u007f]{1,100}$/
 
@@ -334,6 +335,7 @@ function nextCacheOrder(order, slug, maxItems) {
 }
 
 function parseReadIds(raw) {
+  if (raw.length > MAX_READ_BYTES) return []
   var data
   try { data = JSON.parse(raw) } catch (e) { return [] }
   if (!Array.isArray(data)) return []

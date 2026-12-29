@@ -71,7 +71,7 @@ The plugin contacts only the fixed `https://news.kagi.com` API origin to fetch p
 
 The plugin does not upload the complete enabled-category list. Opening the panel checks the latest category metadata; selecting an uncached or stale category sends that category's transient UUID in the request path. Up to 12 recently visited categories are cached only in memory and are discarded when the shell stops. Omarchy stores enabled-category preferences inline in `~/.config/omarchy/shell.json`. Removing the plugin disables and removes its source, but Omarchy may retain its settings entry according to the shell's normal plugin lifecycle.
 
-Read stories are kept in `~/.local/state/omarchy/kagi-news/read.json` (under `$XDG_STATE_HOME` if set). The file holds only the IDs of the latest 500 stories marked as read, and is never sent anywhere. If it is missing or damaged, all stories show as unread.
+Read stories are kept in `~/.local/state/omarchy/kagi-news/read.json` (under `$XDG_STATE_HOME` if set). The file holds only the IDs of the latest 500 stories marked as read, and is never sent anywhere. If it is missing, damaged, or larger than 64 KB, all stories show as unread.
 
 Remote text is bounded and sanitized before rendering. Labels use plain text; briefing prose is HTML-escaped before the plugin inserts its own limited styled citation links. Responses, links, and identifiers are validated before use, and every opened URL is rechecked as HTTPS. Plugins run unsandboxed inside the long-lived Omarchy shell; review the source before enabling it.
 

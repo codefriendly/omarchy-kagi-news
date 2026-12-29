@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "codefriendly.kagi-news",
   "name": "Kagi News",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "codefriendly",
   "license": "MIT",
   "description": "A focused Kagi News reader for the Omarchy bar.",

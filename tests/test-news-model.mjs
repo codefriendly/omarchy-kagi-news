@@ -156,4 +156,26 @@ assert.equal(cappedRead.length, 500);
 assert.equal(cappedRead[0], readId(1));
 assert.equal(cappedRead[499], readId(500));
 
+assert.ok(JSON.stringify(fullRead).length < model.MAX_READ_BYTES);
+const paddedRead = JSON.stringify([readId(1)]).padEnd(model.MAX_READ_BYTES);
+assert.equal(model.parseReadIds(paddedRead).length, 1);
+assert.equal(model.parseReadIds(paddedRead + " ").length, 0);
+
+const hostile = '<img src="https://evil.example/x.png"><a href="file:///etc/passwd">x</a> [a.com#1]';
+const hostileStory = model.parseStoryResponse(JSON.stringify({
+  batchId: "4e7e31d9-da82-4659-b2fa-b854b607cba0",
+  stories: [{
+    title: hostile, short_summary: hostile, talking_points: [hostile], quote: hostile, quote_author: hostile,
+    timeline: [{ date: hostile, content: hostile }], perspectives: [{ text: hostile }],
+    articles: [
+      { link: "https://a.com/1", domain: "a.com", title: hostile },
+      { link: "javascript:alert(1)", domain: "b.com" },
+      { link: "file:///etc/passwd", domain: "c.com" }
+    ]
+  }]
+})).stories[0];
+const hostileMarkup = JSON.stringify(hostileStory.sections.map((s) => s.items.map((i) => i.paragraphs)));
+assert.deepEqual([...new Set(JSON.parse(hostileMarkup).flat(2).join("").match(/<[^>]*>/g))].sort(), ["</a>", '<a href="source:1">']);
+assert.deepEqual(Array.from(hostileStory.articles, (a) => a.link), ["https://a.com/1"]);
+
 console.log("NewsModel tests passed");

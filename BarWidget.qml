@@ -292,9 +292,10 @@ BarWidget {
     if ((readIds.indexOf(id) >= 0) === read) return
     readIds = NewsModel.updateReadIds(readIds, id, read)
     readFile.setText(JSON.stringify(readIds) + "\n")
+    // Each monitor's bar has its own copy of this widget.
+    var peers = bar && typeof bar.moduleWidgets === "function" ? bar.moduleWidgets(moduleName) : []
+    for (var i = 0; i < peers.length; i++) if (peers[i]) peers[i].readIds = readIds
   }
-
-  function reloadRead() { readFile.reload() }
 
   function openArticle(url) {
     if (NewsModel.isHttpsUrl(url)) Qt.openUrlExternally(url)
@@ -316,14 +317,23 @@ BarWidget {
   onSettingsChanged: syncEnabledFromSettings()
   Component.onCompleted: syncEnabledFromSettings()
 
+  // Write only: FileView has no size limit, so readProc does the reading.
   FileView {
     id: readFile
+    preload: false
     path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/kagi-news/read.json"
     atomicWrites: true
     printErrors: false
-    onLoaded: root.readIds = NewsModel.parseReadIds(text())
-    // Each monitor's bar has its own copy of this widget.
-    onSaved: root.broadcast("reloadRead")
+  }
+
+  // One byte over the limit, so parseReadIds can tell the file is too large.
+  Process {
+    id: readProc
+    running: true
+    command: ["timeout", "2", "head", "-c", String(NewsModel.MAX_READ_BYTES + 1), "--", readFile.path]
+    stdout: StdioCollector {
+      onStreamFinished: root.readIds = NewsModel.parseReadIds(text)
+    }
   }
 
   Process {
